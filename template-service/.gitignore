@@ -59,3 +59,11 @@ profile*
 
 
 trashbin.txt/
+
+node_modules/
+.env
+npm-debug.log
+.DS_Store
+dist/
+coverage/
+postgres_data/
