@@ -28,7 +28,13 @@ export const TemplateService = {
   },
 
   async delete(id) {
-    await pool.query('DELETE FROM templates WHERE id=$1', [id]);
-    return true;
+    // First, check if the template exists
+    const checkResult = await pool.query('SELECT id FROM templates WHERE id = $1', [id]);
+    if (checkResult.rows.length === 0) {
+      return false; // Template not found
+    }
+    // Proceed with deletion
+    const { rows } = await pool.query('DELETE FROM templates WHERE id=$1 RETURNING *', [id]);
+    return rows.length > 0;
   }
 };
