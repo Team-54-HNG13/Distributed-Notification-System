@@ -89,4 +89,13 @@ describe("Template Service Tests", () => {
 
     expect(res.body.success).toBe(true);
   });
+
+  test("should return 404 when deleting non-existent template", async () => {
+    const res = await request(app.server)
+      .delete(`/templates/999`)
+      .expect(404);
+
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toBe('Template not found');
+  });
 });
