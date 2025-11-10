@@ -1,23 +1,16 @@
-# Getting Started with [Fastify-CLI](https://www.npmjs.com/package/fastify-cli)
-This project was bootstrapped with Fastify-CLI.
+Template Service
 
-## Available Scripts
+Fastify-based Template microservice for the distributed notification system.
 
-In the project directory, you can run:
+Features
+CRUD templates (PostgreSQL)
+Render templates with variables (e.g. `{{name}}`)
+Health check endpoint
+Dockerized with PostgreSQL (via docker-compose)
+Separate modules for controllers, services, routes, utils, schemas
 
-### `npm run dev`
-
-To start the app in dev mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-
-### `npm start`
-
-For production mode
-
-### `npm run test`
-
-Run the test cases.
-
-## Learn More
-
-To learn Fastify, check out the [Fastify documentation](https://fastify.dev/docs/latest/).
+Quickstart
+1. Copy `.env` and edit if needed.
+2. Start stack:
+   ```bash
+   docker-compose up --build
