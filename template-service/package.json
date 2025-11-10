@@ -7,7 +7,7 @@
     "test": "test"
   },
   "scripts": {
-    "test": "node --test test/**/*.test.js",
+    "test": "node --experimental-vm-modules node_modules/.bin/jest",
     "start": "fastify start -l info app.js",
     "start:prod": "fastify start app.js",
     "dev": "fastify start -w -l info -P app.js"
@@ -29,6 +29,11 @@
     "pg": "^8.16.3"
   },
   "devDependencies": {
+    "@babel/core": "^7.28.5",
+    "@babel/plugin-transform-modules-commonjs": "^7.27.1",
+    "@babel/preset-env": "^7.28.5",
+    "babel-jest": "^30.2.0",
+    "babel-plugin-transform-import-meta": "^2.3.3",
     "jest": "^30.2.0",
     "nodemon": "^3.1.10",
     "supertest": "^7.1.4"
