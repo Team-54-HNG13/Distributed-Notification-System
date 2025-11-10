@@ -1,0 +1,128 @@
+ // Autoload routes from src/routes
+ 
+  // Register swagger
+ 
+---
+ `init.sql`
+```sql
+-- init.sql: executed at container first startup by postgres image
+CREATE TABLE IF NOT EXISTS templates (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  language VARCHAR(10) DEFAULT 'en',
+  content TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+ 
+version: '3.8'
+ 
+###
+ 
+.env.example` → 
+ 
+# 
+ 
+# Getting Started with [Fastify-CLI](https://www.npmjs.com/package/fastify-cli)
+This project was bootstrapped with Fastify-CLI.
+
+## Available Scripts
+
+In the project directory, you can run:
+
+### `npm run dev`
+
+To start the app in dev mode.\
+Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+
+### `npm start`
+
+For production mode
+
+### `npm run test`
+
+Run the test cases.
+
+## Learn More
+
+To learn Fastify, check out the [Fastify documentation](https://fastify.dev/docs/latest/).
+
+ 
+// Start the server
+ 
+// Listen for termination signals to run shutdown
+ 
+// Graceful shutdown handler
+ 
+// Register the API routes
+ 
+// src/server.js
+i
+ 
+// src/server.js
+import Fastify from 'fastify';
+import { config } from 'dotenv';
+import templatesRoutes from './routes/templates.js';
+import healthRoute from './routes/health.js';
+import { pool } from './db.js';
+
+config();
+
+const fastify = Fastify({ logger: true });
+
+// register routes
+fastify.register(templatesRoutes);
+fastify.register(healthRoute);
+
+// graceful shutdown
+const shutdown = async () => {
+  try {
+    fastify.log.info('Shutting down server...');
+    await fastify.close();
+    await pool.end();
+    process.exit(0);
+  } catch (err) {
+    fastify.log.error(err);
+    process.exit(1);
+  }
+};
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+
+const start = async () => {
+  try {
+    const port = Number(process.env.PORT) || 3004;
+    await fastify.listen({ port, host: '0.0.0.0' });
+    fastify.log.info(`🚀 Template Service listening on ${port}`);
+  } catch (err) {
+    fastify.log.error(err);
+    process.exit(1);
+  }
+};
+
+start();
+ 
+// src/routes/health.js
+
+ 
+  // render: accepts { template_id } or { content } and { variables }
+ 
+// src/routes/templates.js
+
+ 
+// src/schemas/templateSchema.js
+
+ 
+// src/utils/renderTemplate.js
+/**
+ * renderTemplate - replace occurrences of {{key}} with variables[key]
+ * - naive but effective for simple templates
+ * - variables values are coerced to string
+ */
+ 
+// src/db.js
+
+ 
+// src/services/templateService.js
+
+ 
