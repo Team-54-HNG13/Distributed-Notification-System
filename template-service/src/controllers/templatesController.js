@@ -35,7 +35,10 @@ export const TemplatesController = {
 
   async delete(req, reply) {
     const { id } = req.params;
-    await TemplateService.delete(id);
+    const deleted = await TemplateService.delete(id);
+    if (!deleted) {
+      return reply.code(404).send({ success: false, message: 'Template not found', meta: {} });
+    }
     return reply.send({ success: true, message: 'Template deleted successfully', meta: {} });
   },
 
