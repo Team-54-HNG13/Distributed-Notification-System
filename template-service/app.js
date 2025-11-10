@@ -1,21 +1,26 @@
 import Fastify from 'fastify';
 import swagger from '@fastify/swagger';
 import swaggerUI from '@fastify/swagger-ui';
+import autoload from '@fastify/autoload';
+import { join } from 'path';
+import { fileURLToPath } from 'url';
 
-const fastify = Fastify();
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
-await fastify.register(swagger, {
-  openapi: {
-    info: {
-      title: 'Template Service',
-      description: 'Manages templates and version history',
-      version: '1.0.0',
+export default async function (fastify, opts) {
+  await fastify.register(swagger, {
+    openapi: {
+      info: {
+        title: 'Template Service',
+        description: 'Manages templates and version history',
+        version: '1.0.0',
+      },
     },
-  },
-});
+  });
 
-await fastify.register(swaggerUI, { routePrefix: '/docs' });
-
-fastify.get('/health', async () => ({ status: 'ok' }));
-
-await fastify.listen({ port: 4000 });
+  await fastify.register(swaggerUI, { routePrefix: '/docs' });
+  await fastify.register(autoload, {
+    dir: join(__dirname, 'src/routes'),
+    options: opts
+  });
+}

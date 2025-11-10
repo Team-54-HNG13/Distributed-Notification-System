@@ -9,11 +9,13 @@
   "scripts": {
     "test": "node --test test/**/*.test.js",
     "start": "fastify start -l info app.js",
+    "start:prod": "fastify start app.js",
     "dev": "fastify start -w -l info -P app.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "type": "module",
   "dependencies": {
     "@fastify/autoload": "^6.0.0",
     "@fastify/sensible": "^6.0.0",
@@ -26,7 +28,6 @@
     "fastify-plugin": "^5.0.0",
     "pg": "^8.16.3"
   },
-  "type": "commonjs",
   "devDependencies": {
     "nodemon": "^3.1.10"
   }
