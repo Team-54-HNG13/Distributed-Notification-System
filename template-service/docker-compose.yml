@@ -29,5 +29,15 @@ services:
     env_file:
       - .env
 
+  test:
+    build: .
+    container_name: template_service_test
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/templates_db
+    command: npm test
+
 volumes:
   postgres_data:
