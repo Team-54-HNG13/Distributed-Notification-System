@@ -1,3 +1,15 @@
+export default {
+  preset: null,
+  testEnvironment: "node",
+  transform: {},
+  verbose: true,
+  extensionsToTreatAsEsm: ['.js'],
+  transformIgnorePatterns: [
+    "node_modules/(?!(supertest)/)"
+  ],
+};
+
+ 
  // Autoload routes from src/routes
  
   // Register swagger
