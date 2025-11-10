@@ -2,7 +2,7 @@ import Fastify from 'fastify';
 import { config } from 'dotenv';
 import templatesRoutes from './routes/templates.js';
 import healthRoute from './routes/health.js';
-import { pool } from './db.js';
+import { pool, initDatabase } from './db.js';
 
 config();
 
@@ -14,7 +14,7 @@ const shutdown = async () => {
   try {
     fastify.log.info('Shutting down server...');
     await fastify.close();
-    await pool.end();
+    await closePool();
     process.exit(0);
   } catch (err) {
     fastify.log.error(err);
@@ -27,6 +27,7 @@ process.on('SIGTERM', shutdown);
 
 const start = async () => {
   try {
+    await initDatabase();
     const port = Number(process.env.PORT) || 3004;
     await fastify.listen({ port, host: '0.0.0.0' });
     fastify.log.info(` Template Service is running on port ${port}`);
