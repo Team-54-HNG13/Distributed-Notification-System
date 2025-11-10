@@ -1,31 +1,38 @@
+// DATABASE_URL should be set via environment variable, e.g., in docker-compose.yml
+
 import request from "supertest";
-import buildApp from "../src/app.js";
+import Fastify from "fastify";
+import appPlugin from "../app.js";
+import { initDatabase, closePool } from "../src/db.js";
 
 let app;
 let templateId;
 
-beforeAll(async () => {
-  app = await buildApp();
-  await app.ready();
-});
+describe("Template Service Tests", () => {
+  beforeAll(async () => {
+    app = Fastify();
+    await app.register(appPlugin);
+    await initDatabase();
+    await app.ready();
+  });
 
-afterAll(async () => {
-  await app.close();
-});
-
-describe("Template Service API", () => {
+  afterAll(async () => {
+    await app.close();
+    await closePool(); // Close database connection
+  });
 
   test("should create a new template", async () => {
     const res = await request(app.server)
       .post("/templates")
       .send({
         name: "order_ready_email",
+        language: "en",
         content: "Hi {{name}}, your order {{order_id}} is ready!"
       })
       .expect(201);
 
     expect(res.body.success).toBe(true);
-    expect(res.body.data).toHaveProperty("id");
+    expect(res.body.data.id).toBeTruthy();
     templateId = res.body.data.id;
   });
 
@@ -49,6 +56,7 @@ describe("Template Service API", () => {
       .put(`/templates/${templateId}`)
       .send({
         name: "order_ready_email_v2",
+        language: "en",
         content: "Hey {{name}}, order {{order_id}} is now ready!"
       })
       .expect(200);
