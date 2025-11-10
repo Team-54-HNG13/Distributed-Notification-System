@@ -16,3 +16,21 @@ pool.on('error', (err) => {
 export async function closePool() {
   await pool.end();
 }
+
+export async function initDatabase() {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS templates (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        language VARCHAR(10) DEFAULT 'en',
+        content TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    console.log('Database initialized successfully.');
+  } catch (err) {
+    console.error('Error initializing database:', err);
+    throw err;
+  }
+}
