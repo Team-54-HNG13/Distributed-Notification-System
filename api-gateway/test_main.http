@@ -1,11 +1,162 @@
-# Test your FastAPI endpoints
+# api-gateway/test_main.http
+# Test suite for API Gateway service
+# Run with VS Code REST Client or similar tool
+# Prerequisites:
+# 1. Run `docker compose up -d` to start api-gateway, Redis, RabbitMQ
+# 2. Ensure JWT_SECRET matches config.py ("your-super-secret-jwt-key-2025")
+# 3. User service returns {"allow_email": true, "allow_push": true} for user123
+# 4. Template service returns 200 OK for template123
+# Base URL: http://localhost:8000
+# JWT token for user123 (expires ~1 hour, regenerate if needed)
 
-GET http://127.0.0.1:8000/
+@baseUrl = http://localhost:8000
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyMTIzIiwiaWF0IjoxNzM4NjkyNTI4LCJleHAiOjE3Mzg2OTYxMjh9.5e6F4iXz7pYq2kV9L8mW3nQjRtU0hG5vKxDyZcP0aZQ
+@invalidToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyMTIzIiwiaWF0IjoxNzM4NjkyNTI4LCJleHAiOjE3Mzg2OTYxMjh9.invalid
+@notificationId = {{createNotification.response.body.notification_id}}
+
+### 1. Health Check - Success
+GET {{baseUrl}}/health
 Accept: application/json
 
-###
-
-GET http://127.0.0.1:8000/hello/User
+### 2. Metrics Check - Success
+GET {{baseUrl}}/health/metrics
 Accept: application/json
 
-###
+### 3. Create Notification (Email) - Success
+POST {{baseUrl}}/notifications/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "user_id": "user123",
+  "type": "email",
+  "template_id": "template123",
+  "idempotency_key": "key-{{$timestamp}}",
+  "priority": 5,
+  "metadata": {"key": "value"}
+}
+
+### 4. Create Notification (Push) - Success
+POST {{baseUrl}}/notifications/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "user_id": "user123",
+  "type": "push",
+  "template_id": "template123",
+  "idempotency_key": "key-push-{{$timestamp}}",
+  "priority": 3,
+  "metadata": {"source": "mobile"}
+}
+
+### 5. Create Notification - Invalid JWT
+POST {{baseUrl}}/notifications/
+Content-Type: application/json
+Authorization: Bearer {{invalidToken}}
+
+{
+  "user_id": "user123",
+  "type": "email",
+  "template_id": "template123",
+  "idempotency_key": "key-invalid-jwt-{{$timestamp}}",
+  "priority": 5
+}
+
+### 6. Create Notification - No Authorization Header
+POST {{baseUrl}}/notifications/
+Content-Type: application/json
+
+{
+  "user_id": "user123",
+  "type": "email",
+  "template_id": "template123",
+  "idempotency_key": "key-no-auth-{{$timestamp}}",
+  "priority": 5
+}
+
+### 7. Create Notification - User ID Mismatch
+POST {{baseUrl}}/notifications/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "user_id": "user456",
+  "type": "email",
+  "template_id": "template123",
+  "idempotency_key": "key-mismatch-{{$timestamp}}",
+  "priority": 5
+}
+
+### 8. Create Notification - Invalid Template
+POST {{baseUrl}}/notifications/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "user_id": "user123",
+  "type": "email",
+  "template_id": "invalid-template",
+  "idempotency_key": "key-invalid-template-{{$timestamp}}",
+  "priority": 5
+}
+
+### 9. Create Notification - Malformed JSON
+POST {{baseUrl}}/notifications/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "user_id": "user123",
+  "type": "email",
+  "template_id": "template123",
+  "idempotency_key": "key-malformed-{{$timestamp}}",
+  "priority": 5,
+  "invalid_field": { // Missing closing brace
+}
+
+### 10. Update Email Status - Success
+POST {{baseUrl}}/notifications/email/status
+Content-Type: application/json
+
+{
+  "notification_id": "{{notificationId}}",
+  "status": "delivered"
+}
+
+### 11. Update Push Status - Success
+POST {{baseUrl}}/notifications/push/status
+Content-Type: application/json
+
+{
+  "notification_id": "{{notificationId}}",
+  "status": "failed"
+}
+
+### 12. Update Status - Invalid Status
+POST {{baseUrl}}/notifications/email/status
+Content-Type: application/json
+
+{
+  "notification_id": "{{notificationId}}",
+  "status": "invalid"
+}
+
+### 13. List Notifications - Success
+GET {{baseUrl}}/notifications/?page=1&per_page=20
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 14. Rate Limit Test - Trigger Limit (Run in a script)
+# Note: Run this request 101 times in <60s to exceed rate limit (100 req/min)
+POST {{baseUrl}}/notifications/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "user_id": "user123",
+  "type": "email",
+  "template_id": "template123",
+  "idempotency_key": "key-rate-limit-{{$timestamp}}-{{$randomInt}}",
+  "priority": 5
+}
