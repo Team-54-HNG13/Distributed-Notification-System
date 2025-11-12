@@ -1,25 +1,25 @@
 
 // -------  NOTIFICATION STATUS DTO SERVICE DTO -------
-import { IsString, IsEnum, IsOptional, IsDateString } from 'class-validator';
+// import { IsString, IsEnum, IsOptional, IsDateString } from 'class-validator';
 
-export enum NotificationStatus {
-  DELIVERED = 'delivered',
-  PENDING = 'pending',
-  FAILED = 'failed',
-}
+// export enum NotificationStatus {
+//   DELIVERED = 'delivered',
+//   PENDING = 'pending',
+//   FAILED = 'failed',
+// }
 
-export class NotificationStatusDto {
-  @IsString()
-  notification_id: string;
+// export class NotificationStatusDto {
+//   @IsString()
+//   notification_id: string;
 
-  @IsEnum(NotificationStatus)
-  status: NotificationStatus;
+//   @IsEnum(NotificationStatus)
+//   status: NotificationStatus;
 
-  @IsOptional()
-  @IsDateString()
-  timestamp?: string;
+//   @IsOptional()
+//   @IsDateString()
+//   timestamp?: string;
 
-  @IsOptional()
-  @IsString()
-  error?: string;
-}
+//   @IsOptional()
+//   @IsString()
+//   error?: string;
+// }

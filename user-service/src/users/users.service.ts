@@ -2,17 +2,7 @@
 // ------ USER SERVICE -------
 
 
-export interface ApiResponse<T> {
-  success: boolean;
-  data: T;
-  message: string;
-  meta?: {};
-}
 
-export interface JwtPayload {
-  sub: string;    
-  email: string;
-}
 
 import { Injectable, BadRequestException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -20,11 +10,11 @@ import bcryptjs from 'bcryptjs';
 import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 
-import { User } from './entities/users.entity';
+import { User } from './entities/users_entity';
 import { CreateUserDto } from './dtos/create_user_dto';
 import { LoginUserDto } from './dtos/login_dto';
 import { UpdateUserDto } from './dtos/update_user_dto';
-import { NotificationStatusDto } from './dtos/notification_status_dto';
+import type { JwtPayload, ApiResponses } from 'src/shared/types';
 
 
 @Injectable()
@@ -35,7 +25,7 @@ export class UsersService {
         private readonly jwtService: JwtService,
     ) { }
 
-    async createUser(createUserDto: CreateUserDto): Promise<ApiResponse<User>> {
+    async createUser(createUserDto: CreateUserDto): Promise<ApiResponses<User>> {
         const ecistingUser = await this.userRepository.findOne({ where: { email: createUserDto.email } });
         if (ecistingUser) {
             throw new BadRequestException('User with this email already exists');
@@ -65,7 +55,7 @@ export class UsersService {
 
 
 
-    async login(loginUserDto:LoginUserDto): Promise<ApiResponse<any>> {
+    async login(loginUserDto:LoginUserDto): Promise<ApiResponses<any>> {
         const user = await this.userRepository.findOne({ where: { email:loginUserDto.email } });
         if (!user) throw new NotFoundException('User not found');
 
@@ -76,6 +66,11 @@ export class UsersService {
         const payload:JwtPayload = { sub: user.id, email: user.email };
         const access_token = this.jwtService.sign(payload);
 
+        // if (loginUserDto.push_token) {
+        // user.push_token = loginUserDto.push_token;
+        // await this.userRepository.save(user);
+        // }
+
         return {
         success: true,
         data: { access_token, user_id: user.id },
@@ -85,7 +80,7 @@ export class UsersService {
     };
 
 
-    async updateUser(id: string, updateUserDto: UpdateUserDto): Promise<ApiResponse<User>> {
+    async updateUser(id: string, updateUserDto: UpdateUserDto): Promise<ApiResponses<User>> {
         const user = await this.userRepository.findOne({ where: { id } });
         if (!user) throw new NotFoundException('User not found');
 
@@ -103,24 +98,26 @@ export class UsersService {
     };
 
 
-    //Update notification delivery status
-    async updateNotificationStatus(preference: string, notificationDto: NotificationStatusDto): Promise<ApiResponse<any>> {
-    return {
-      success: true,
-      data: {
-        preference,
-        notification_id: notificationDto.notification_id,
-        status: notificationDto.status,
-        timestamp: notificationDto.timestamp || new Date().toISOString(),
-        error: notificationDto.error || null,
-      },
-      message: 'Notification status recorded successfully',
-      meta: {},
-    };
-  };
+    //Update notification delivery status NOT REQUIRED HERE JUST DID FOR TESTING
+//     async updateNotificationStatus(preference: string, notificationDto: NotificationStatusDto): Promise<ApiResponse<any>> {
+//     return {
+//       success: true,
+//       data: {
+//         preference,
+//         notification_id: notificationDto.notification_id,
+//         status: notificationDto.status,
+//         timestamp: notificationDto.timestamp || new Date().toISOString(),
+//         error: notificationDto.error || null,
+//       },
+//       message: 'Notification status recorded successfully',
+//       meta: {},
+//     };
+//   };
+
+    
 
 
-  async getUserById(id: string): Promise<ApiResponse<User>> {
+  async getUserById(id: string): Promise<ApiResponses<User>> {
         const user = await this.userRepository.findOne({ where: { id } });
         if (!user) throw new NotFoundException('User not found');
         delete user.password;
@@ -133,7 +130,7 @@ export class UsersService {
         };
     };
 
-    async getAllUsers(): Promise<ApiResponse<User[]>> {
+    async getAllUsers(): Promise<ApiResponses<User[]>> {
         const users = await this.userRepository.find();
         users.forEach(user => delete user.password);
         return {
@@ -143,5 +140,18 @@ export class UsersService {
         meta: { total: users.length },
         };
     };
+
+    //   --------- Logout User ---------LOGOUT USE TO CLEAR PUSH TOKEN -----------
+    async logout(userId: string): Promise<ApiResponses<null>> {
+    await this.userRepository.update(userId, { push_token: null });
+
+    return {
+        success: true,
+        message: 'Logout successful',
+        data: null,
+        meta: {},
+    };
+    }
+
 
 }
