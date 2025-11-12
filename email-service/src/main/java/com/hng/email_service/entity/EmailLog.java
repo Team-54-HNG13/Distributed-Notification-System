@@ -2,6 +2,7 @@ package com.hng.email_service.entity;
 
 
 import jakarta.annotation.*;
+import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity

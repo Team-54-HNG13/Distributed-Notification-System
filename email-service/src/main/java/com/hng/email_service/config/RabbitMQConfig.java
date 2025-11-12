@@ -1,6 +1,6 @@
 package com.hng.email_service.config;
 
-import org.springframework.amqp.core.*;
+import org.springframework.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
