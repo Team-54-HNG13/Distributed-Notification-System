@@ -1,0 +1,19 @@
+services:
+  email-service:
+    build: .
+    container_name: email-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://sjc1.clusters.zeabur.com:28459/email_service_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ubPm3XV72UkT68WcjaL54qGJE10FIny9
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: true
+      SPRING_MAIL_HOST: sandboxb6cdfe5fa25841b28421033fded14a3b.mailgun.org
+      SPRING_MAIL_PORT: 587
+      SPRING_MAIL_USERNAME: dist-notif-system@sandboxb6cdfe5fa25841b28421033fded14a3b.mailgun.org
+      SPRING_MAIL_PASSWORD: 73797ce3be0e9065aea632755cd4d743-88b1ca9f-c74e5a58
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: true
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: true
+    restart: always
