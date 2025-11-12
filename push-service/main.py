@@ -3,14 +3,13 @@ import json
 import os
 from datetime import datetime
 from typing import Dict, Any, Optional
-
 import aio_pika
 import firebase_admin
 from firebase_admin import messaging, credentials
 import httpx
 import structlog
 from fastapi import FastAPI, Response
-from prometheus_client import start_http_server, Counter, Histogram, Gauge
+from prometheus_client import Counter, Histogram, Gauge, generate_latest, CONTENT_TYPE_LATEST
 import pybreaker
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 import base64
@@ -21,7 +20,7 @@ import base64
 RABBITMQ_URL = os.getenv("RABBITMQ_URL", "amqp://guest:guest@rabbitmq:5672/")
 GATEWAY_URL = os.getenv("GATEWAY_URL", "http://api-gateway:8000")
 USER_SERVICE_URL = os.getenv("USER_SERVICE_URL", "http://user-service:3001")
-TEMPLATE_SERVICE_URL = os.getenv("TEMPLATE_SERVICE_URL", "http://template-service:3004")  # ← PORT 3004
+TEMPLATE_SERVICE_URL = os.getenv("TEMPLATE_SERVICE_URL", "http://template-service:3004")
 FCM_CREDENTIALS_B64 = os.getenv("FCM_CREDENTIALS_B64")
 FCM_CREDENTIALS_PATH = os.getenv("FCM_CREDENTIALS", "fcm-credentials.json")
 
@@ -34,7 +33,6 @@ log = structlog.get_logger()
 # ==============================
 # METRICS
 # ==============================
-start_http_server(8001)  # Prometheus /metrics
 PUSH_SENT = Counter("push_sent_total", "Push notifications sent", ["status"])
 PUSH_LATENCY = Histogram("push_processing_seconds", "Time to process push message")
 QUEUE_LENGTH = Gauge("push_queue_length", "Current length of push.queue")
@@ -86,7 +84,7 @@ async def get_push_token(user_id: str) -> str:
             raise
 
 # ==============================
-# TEMPLATE RENDER — YOUR ENDPOINT
+# TEMPLATE RENDER FROM TEMPLATE SERVICE
 # ==============================
 async def render_template(template_code: str, variables: Dict, lang: str = "en") -> Dict:
     async with httpx.AsyncClient(timeout=5.0) as client:
@@ -245,8 +243,7 @@ async def health():
 
 @app.get("/metrics")
 async def metrics():
-    from prometheus_client import generate_latest
-    return Response(generate_latest(), media_type="text/plain")
+    return Response(generate_latest(REGISTRY), media_type=CONTENT_TYPE_LATEST)
 
 @app.on_event("startup")
 async def startup():

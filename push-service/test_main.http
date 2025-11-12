@@ -1,10 +1,11 @@
 # test_main.http
-# Robust HTTP test suite for main.py FastAPI endpoints and integration paths
+# Robust HTTP test suite for Push Service (main.py)
+# All endpoints served on port 8003 (FastAPI + embedded Prometheus /metrics)
+# No separate metrics server → /metrics on main app
 
 ### 1. HEALTH CHECK
-GET http://localhost:8000/health
+GET http://localhost:8003/health
 Accept: application/json
-
 > {%
     client.test("Health endpoint returns 200 and healthy status", function() {
         client.assert(response.status === 200, "Expected status 200");
@@ -16,9 +17,8 @@ Accept: application/json
 %}
 
 ### 2. METRICS ENDPOINT
-GET http://localhost:8000/metrics
+GET http://localhost:8003/metrics
 Accept: text/plain
-
 > {%
     client.test("Metrics endpoint returns 200 and Prometheus format", function() {
         client.assert(response.status === 200, "Expected status 200");
@@ -28,13 +28,14 @@ Accept: text/plain
         client.assert(content.includes('push_processing_seconds'), "Missing push_processing_seconds histogram");
         client.assert(content.includes('push_queue_length'), "Missing push_queue_length gauge");
         client.assert(content.includes('TYPE push_sent_total counter'), "Missing counter type declaration");
+        client.assert(content.includes('TYPE push_processing_seconds histogram'), "Missing histogram type");
+        client.assert(content.includes('TYPE push_queue_length gauge'), "Missing gauge type");
     });
 %}
 
 ### 3. OPENAPI DOCS ACCESS
-GET http://localhost:8000/docs
+GET http://localhost:8003/docs
 Accept: text/html
-
 > {%
     client.test("Docs endpoint returns 200 and HTML", function() {
         client.assert(response.status === 200, "Expected status 200");
@@ -46,9 +47,8 @@ Accept: text/html
 %}
 
 ### 4. OPENAPI JSON SCHEMA
-GET http://localhost:8000/openapi.json
+GET http://localhost:8003/openapi.json
 Accept: application/json
-
 > {%
     client.test("OpenAPI schema returns 200 and valid structure", function() {
         client.assert(response.status === 200, "Expected status 200");
@@ -62,9 +62,8 @@ Accept: application/json
 %}
 
 ### 5. REDOC UI
-GET http://localhost:8000/redoc
+GET http://localhost:8003/redoc
 Accept: text/html
-
 > {%
     client.test("ReDoc UI returns 200", function() {
         client.assert(response.status === 200, "Expected status 200");
@@ -74,10 +73,9 @@ Accept: text/html
     });
 %}
 
-### 6. ROOT PATH REDIRECT (if accessed)
-GET http://localhost:8000/
+### 6. ROOT PATH REDIRECT
+GET http://localhost:8003/
 Accept: text/html
-
 > {%
     client.test("Root path redirects to /docs", function() {
         client.assert(response.status === 307 || response.status === 302, "Expected redirect");
@@ -87,9 +85,8 @@ Accept: text/html
 %}
 
 ### 7. INVALID PATH - 404
-GET http://localhost:8000/invalid-path
+GET http://localhost:8003/invalid-path
 Accept: application/json
-
 > {%
     client.test("Invalid path returns 404 with detail", function() {
         client.assert(response.status === 404, "Expected 404");
@@ -98,11 +95,9 @@ Accept: application/json
     });
 %}
 
-### 8. METRICS AFTER SIMULATED LOAD (requires manual trigger or integration)
-# Note: This test assumes push_sent_total has been incremented via message processing
-GET http://localhost:8000/metrics
+### 8. METRICS AFTER SIMULATED LOAD
+GET http://localhost:8003/metrics
 Accept: text/plain
-
 > {%
     client.test("Metrics show push_sent_total > 0 after processing", function() {
         const content = response.body;
@@ -110,16 +105,15 @@ Accept: text/plain
         client.assert(match !== null, "No delivered pushes recorded");
         const count = parseInt(match[1], 10);
         client.log(`Delivered pushes: ${count}`);
-        // Optional: assert count > 0 if you know messages were processed
+        // Remove strict >0 if no messages processed during test
     });
 %}
 
-### 9. CORS PREFlight (OPTIONS)
-OPTIONS http://localhost:8000/health
+### 9. CORS PREFlight
+OPTIONS http://localhost:8003/health
 Origin: http://example.com
 Access-Control-Request-Method: GET
 Access-Control-Request-Headers: X-Test
-
 > {%
     client.test("CORS preflight allowed", function() {
         client.assert(response.status === 200, "Expected 200 for OPTIONS");
@@ -130,67 +124,63 @@ Access-Control-Request-Headers: X-Test
     });
 %}
 
-### 10. LARGE METRICS RESPONSE (stress test)
-GET http://localhost:8000/metrics
+### 10. LARGE METRICS RESPONSE
+GET http://localhost:8003/metrics
 Accept: text/plain
-
 > {%
     client.test("Metrics endpoint handles large response", function() {
         client.assert(response.status === 200, "Expected 200");
         const size = response.body.length;
-        client.log(`Metrics size: ${size} bytes`);
+        client
+
+.log(`Metrics size: ${size} bytes`);
         client.assert(size > 1000, "Metrics too small - likely incomplete");
         client.assert(size < 100000, "Metrics excessively large");
     });
 %}
 
 ### 11. CONTENT-TYPE NEGOTIATION - HEALTH
-GET http://localhost:8000/health
+GET http://localhost:8003/health
 Accept: application/xml
-
 > {%
-    client.test("Returns JSON even if XML requested (no XML support)", function() {
+    client.test("Returns JSON even if XML requested", function() {
         client.assert(response.status === 200, "Expected 200");
         client.assert(response.contentType.mimeType === "application/json", "Should still return JSON");
     });
 %}
 
 ### 12. METRICS WITH WRONG ACCEPT
-GET http://localhost:8000/metrics
+GET http://localhost:8003/metrics
 Accept: application/json
-
 > {%
-    client.test("Metrics rejects non-text/plain", function() {
+    client.test("Metrics ignores Accept and returns text/plain", function() {
         client.assert(response.status === 200, "Still 200");
         client.assert(response.contentType.mimeType === "text/plain", "Should force text/plain");
     });
 %}
 
-### 13. CASE INSENSITIVE PATH
-GET http://localhost:8000/HEALTH
+### 13. CASE SENSITIVE PATH
+GET http://localhost:8003/HEALTH
 Accept: application/json
-
 > {%
     client.test("Paths are case-sensitive - 404", function() {
         client.assert(response.status === 404, "Expected 404 for uppercase");
     });
 %}
 
-### 14. TRAILING SLASH REDIRECT
-GET http://localhost:8000/health/
+### 14. TRAILING SLASH REDIRECT — FIXED
+GET http://localhost:8003/health/
 Accept: application/json
-
 > {%
     client.test("Trailing slash redirects to canonical", function() {
         client.assert(response.status === 307 || response.status === 308, "Expected redirect");
         const location = response.headers.find(h => h.name.toLowerCase() === "location");
-        client.assert(location && location.value === "http://localhost:8000/health", "Wrong redirect target");
+        client.assert(location && location.value === "http://localhost:8003/health", "Wrong redirect target");
     });
 %}
 
 ### 15. SERVER HEADER CHECK
-GET http://localhost:8000/health
-
+GET http://localhost:8003/health
 > {%
     client.test("No sensitive server header leaked", function() {
         const server = response.headers.find(h => h.name.toLowerCase() === "server");
