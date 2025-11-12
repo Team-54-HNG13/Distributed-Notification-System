@@ -14,8 +14,8 @@ export class User {
   @Column({ type: 'varchar', unique: true, length: 150 })
   email: string;
 
-  @Column({ type: 'varchar', nullable: true })
-  push_token: string;
+  @Column('text',{ array:true, nullable: true })
+  push_token: string[] | null;
 
   @Column({ type: 'jsonb', default: () => "'{\"email\": true, \"push\": false}'" })
   preferences: { email: boolean; push: boolean };
