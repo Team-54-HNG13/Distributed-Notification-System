@@ -1,10 +1,9 @@
 package com.hng.email_service.config;
 
-import org.springframework.*;
+import org.springframework.amqp.core.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.util.Queue;
 
 @Configuration
 public class RabbitMQConfig {
