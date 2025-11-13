@@ -1,17 +1,20 @@
-
-
 // -----  UPDATE USER SSERVICE DTO -----
 
-import { IsOptional, IsString, ValidateNested, IsBoolean, IsUUID } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  ValidateNested,
+  IsBoolean,
+  IsUUID,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
 class UserPreferenceDto {
-  @ApiProperty({  description: 'Whether the user wants email notifications' })
+  @ApiProperty({ description: 'Whether the user wants email notifications' })
   @IsOptional()
   @IsBoolean()
   email?: boolean;
-
 
   @ApiProperty({ description: 'Whether the user wants push notifications' })
   @IsOptional()
@@ -20,21 +23,24 @@ class UserPreferenceDto {
 }
 
 export class UpdateUserDto {
-  @ApiProperty({  required: true })
+  @ApiProperty({ required: true })
   @IsOptional()
-  @IsString()
+  @IsString({ each: true })
   push_token?: string[];
 
-  @ApiProperty({ type: UserPreferenceDto, description: 'User notification preferences',   example: {
-    email: 'boolean',
-    push: 'boolean (optional)',
-  }, })
+  @ApiProperty({
+    type: UserPreferenceDto,
+    description: 'User notification preferences',
+    example: {
+      email: 'boolean',
+      push: 'boolean (optional)',
+    },
+  })
   @IsOptional()
   @ValidateNested()
   @Type(() => UserPreferenceDto)
   preferences?: UserPreferenceDto;
 }
-
 
 export class UpdateUserParamsDto {
   @IsUUID()

@@ -1,7 +1,11 @@
-
-
 // ------- USER ENTITY DEFINITION -------
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 @Entity('users')
 export class User {
@@ -14,10 +18,13 @@ export class User {
   @Column({ type: 'varchar', unique: true, length: 150 })
   email: string;
 
-  @Column('text',{ array:true, nullable: true })
+  @Column('text', { array: true, nullable: true })
   push_token: string[] | null;
 
-  @Column({ type: 'jsonb', default: () => "'{\"email\": true, \"push\": false}'" })
+  @Column({
+    type: 'jsonb',
+    default: () => '\'{"email": true, "push": false}\'',
+  })
   preferences: { email: boolean; push: boolean };
 
   @Column({ type: 'varchar' })
