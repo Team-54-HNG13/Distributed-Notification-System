@@ -22,7 +22,7 @@ cachetools==5.5.0
 
 # === Resilience ===
 tenacity==9.0.0
-pybreaker==1.1.1
+pybreaker
 
 # === Pydantic ===
 pydantic==2.12.4
