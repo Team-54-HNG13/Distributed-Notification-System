@@ -1,4 +1,3 @@
-
 import { Request } from 'express';
 
 export interface AuthenticatedRequest extends Request {
@@ -8,7 +7,6 @@ export interface AuthenticatedRequest extends Request {
   };
 }
 
-
 export interface ApiResponses<T> {
   success: boolean;
   data: T;
@@ -17,12 +15,11 @@ export interface ApiResponses<T> {
 }
 
 export interface JwtPayload {
-  sub: string;    
+  sub: string;
   email: string;
 }
 
-
 // export interface JwtPayload {
-//   sub: string;       
+//   sub: string;
 //   email: string;
 // }

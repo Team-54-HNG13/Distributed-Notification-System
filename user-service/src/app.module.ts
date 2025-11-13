@@ -9,10 +9,10 @@ import { getDatabaseConfig } from './config/database_config';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({isGlobal:true}),
+    ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory:getDatabaseConfig,
+      useFactory: getDatabaseConfig,
       inject: [ConfigService],
     }),
     UsersModule,
@@ -20,8 +20,6 @@ import { getDatabaseConfig } from './config/database_config';
   controllers: [AppController],
   providers: [AppService],
 })
-
-
 export class AppModule implements OnModuleInit {
   private readonly logger = new Logger(AppModule.name);
 
@@ -35,7 +33,10 @@ export class AppModule implements OnModuleInit {
         await this.dataSource.initialize();
         this.logger.log('✅ Database initialized successfully.');
       } catch (error) {
-        this.logger.error('❌ Failed to initialize database connection:', error);
+        this.logger.error(
+          '❌ Failed to initialize database connection:',
+          error,
+        );
       }
     }
   }

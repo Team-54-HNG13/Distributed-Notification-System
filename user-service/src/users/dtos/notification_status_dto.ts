@@ -1,4 +1,3 @@
-
 // -------  NOTIFICATION STATUS DTO SERVICE DTO -------
 // import { IsString, IsEnum, IsOptional, IsDateString } from 'class-validator';
 
