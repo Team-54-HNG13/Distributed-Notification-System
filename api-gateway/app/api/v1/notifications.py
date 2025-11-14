@@ -60,10 +60,17 @@ async def login_user(request: UserLoginRequest):
 @router.post("/notifications/", response_model=NotificationResponse)
 async def send_notification(
     request: NotificationRequest,
-    current_user: str = Depends(get_current_user)
+    current_user: str = Depends(get_current_user),
+    authorization: str = Header(None)
 ):
     if str(request.user_id) != current_user:
         raise HTTPException(status_code=403, detail="Unauthorized")
+
+    # Extract raw token
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Missing or invalid Authorization header")
+    
+    access_token = authorization.split("Bearer ")[1]
 
     redis_client.setex(f"idempotency:{request.request_id}", 86400, "1")
     if is_rate_limited(str(request.user_id)):
@@ -79,10 +86,12 @@ async def send_notification(
 
     # Preferences
     try:
-        prefs = await fetch_user_preferences(str(request.user_id))
+        prefs = await fetch_user_preferences(str(request.user_id), access_token)
     except CircuitBreakerError:
         raise HTTPException(503, "User service unavailable")
-    except HTTPException:
+    except HTTPException as e:
+        if e.status_code == 401:
+            raise HTTPException(status_code=401, detail="Token expired or invalid")
         raise
     except Exception:
         prefs = {"email": True, "push": True}
