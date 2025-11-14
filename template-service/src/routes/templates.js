@@ -5,7 +5,7 @@ async function templatesRoutes(fastify) {
   fastify.get('/templates', TemplatesController.getAll);
   fastify.get('/templates/:id', TemplatesController.getById);
   fastify.post('/templates', { schema: templateSchema }, TemplatesController.create);
-  fastify.put('/templates/:id', TemplatesController.update);
+  fastify.put('/templates/:id', { schema: templateSchema }, TemplatesController.update);
   fastify.delete('/templates/:id', TemplatesController.delete);
   fastify.post('/templates/render', {
     schema: {
