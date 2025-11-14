@@ -8,7 +8,7 @@ async def get_rabbitmq_channel():
 
     dlx_args = {
         "x-dead-letter-exchange": "notifications.direct",
-        "x-dead-letter-routing-key": "failed",
+        "x-dead-letter-routing-key": "failed.queue",
         "x-max-priority": 3
     }
 

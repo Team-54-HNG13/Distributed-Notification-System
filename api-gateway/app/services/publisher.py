@@ -26,4 +26,4 @@ async def publish_notification(message: dict):
     await exchange.publish(msg, routing_key)
     await channel.close()
     metrics.publish_count += 1
-    logger.info("published", routing_key=routing_key, priority=message['priority'], **message)
+#    logger.info("published", routing_key=routing_key, priority=message['priority'], **message)
