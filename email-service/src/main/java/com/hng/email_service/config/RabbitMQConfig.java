@@ -15,10 +15,12 @@ public class RabbitMQConfig {
     @Bean
     Queue emailQueue() {
         return QueueBuilder.durable(EMAIL_QUEUE)
-                .withArgument("x-dead-letter-exchange", "")
+                .withArgument("x-dead-letter-exchange", EXCHANGE) // notifications.direct
                 .withArgument("x-dead-letter-routing-key", FAILED_QUEUE)
+                .withArgument("x-max-priority", 3)
                 .build();
     }
+
 
     @Bean
     Queue failedQueue() {
