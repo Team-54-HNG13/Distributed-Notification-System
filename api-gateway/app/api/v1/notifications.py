@@ -4,7 +4,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pybreaker import CircuitBreakerError
 from ...models import (
-    NotificationRequest, NotificationResponse, NotificationStatus,
+    UserRegisterRequest, UserLoginRequest, NotificationRequest, NotificationResponse, NotificationStatus,
     PaginationMeta, StatusUpdate
 )
 from ...security import get_current_user
@@ -18,6 +18,44 @@ from ...logger import logger, metrics
 import json
 
 router = APIRouter(prefix="/api/v1")
+
+@router.post("/notifications/register")
+async def register_user(request: UserRegisterRequest):
+    async with httpx.AsyncClient(timeout=5.0) as client:
+        try:
+            resp = await client.post(
+                f"{USER_SERVICE_URL}/api/v1/user/register",
+                json=request.dict()
+            )
+            resp.raise_for_status()
+            return resp.json()
+        except httpx.HTTPStatusError as e:
+            raise HTTPException(
+                status_code=e.response.status_code,
+                detail=e.response.json().get("message", "Registration failed")
+            )
+        except Exception as e:
+            logger.error("register_failed", error=str(e))
+            raise HTTPException(500, "Internal server error")
+
+@router.post("/notifications/login")
+async def login_user(request: UserLoginRequest):
+    async with httpx.AsyncClient(timeout=5.0) as client:
+        try:
+            resp = await client.post(
+                f"{USER_SERVICE_URL}/api/v1/user/login",
+                json=request.dict()
+            )
+            resp.raise_for_status()
+            return resp.json()
+        except httpx.HTTPStatusError as e:
+            raise HTTPException(
+                status_code=e.response.status_code,
+                detail=e.response.json().get("message", "Login failed")
+            )
+        except Exception as e:
+            logger.error("login_failed", error=str(e))
+            raise HTTPException(500, "Internal server error")
 
 @router.post("/notifications/", response_model=NotificationResponse)
 async def send_notification(
