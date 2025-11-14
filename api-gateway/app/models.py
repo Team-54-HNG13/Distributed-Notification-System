@@ -8,6 +8,17 @@ from .config import REDIS_URL
 
 redis_client = Redis.from_url(REDIS_URL)
 
+class UserRegisterRequest(BaseModel):
+    name: str
+    email: str
+    push_token: list[str]
+    preferences: dict[str, bool]
+    password: str
+
+class UserLoginRequest(BaseModel):
+    email: str
+    password: str
+
 class NotificationType(str, Enum):
     email = "email"
     push = "push"
