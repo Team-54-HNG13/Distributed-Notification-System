@@ -12,7 +12,7 @@ from ..logger import logger, metrics
     reraise=True,
 )
 async def publish_notification(message: dict):
-    channel, exchange = await get_rabbitmq_channel()
+    connection, channel, exchange = await get_rabbitmq_channel()
     routing_key = f"{message['notification_type']}.queue"
 
     msg = aio_pika.Message(
@@ -23,7 +23,23 @@ async def publish_notification(message: dict):
         priority=message['priority'],
         headers={"retry_count": 0, "correlation_id": message['request_id']}
     )
-    await exchange.publish(msg, routing_key)
-    await channel.close()
-    metrics.publish_count += 1
-    logger.info("published", routing_key=routing_key, priority=message['priority'], **message)
+
+    try:
+        result = await exchange.publish(
+            msg,
+            routing_key,
+            mandatory=True,
+            timeout=10
+        )
+        if not result:
+            raise aio_pika.exceptions.AMQPError("Message not routed")
+
+        logger.info("Message published", routing_key=routing_key, notification_id=message['notification_id'])
+        metrics.publish_count += 1
+
+    except Exception as e:
+        logger.error("Publish failed", error=str(e), **message)
+        raise
+    finally:
+        await channel.close()
+        await connection.close()
