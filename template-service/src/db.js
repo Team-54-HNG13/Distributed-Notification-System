@@ -22,8 +22,9 @@ export async function initDatabase() {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS templates (
         id SERIAL PRIMARY KEY,
-        name VARCHAR(255) NOT NULL,
+        name VARCHAR(255) NOT NULL UNIQUE,
         language VARCHAR(10) DEFAULT 'en',
+        subject VARCHAR(500),
         content TEXT NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );

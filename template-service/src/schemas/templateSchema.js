@@ -5,6 +5,7 @@ export const templateSchema = {
     properties: {
       name: { type: 'string', minLength: 1 },
       language: { type: 'string', minLength: 1 },
+      subject: { type: 'string', minLength: 1 },
       content: { type: 'string', minLength: 1 }
     },
     additionalProperties: false

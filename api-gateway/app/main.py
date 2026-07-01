@@ -2,11 +2,13 @@ from fastapi import FastAPI, Request
 from datetime import datetime
 from .logger import logger, metrics
 from .api.v1.notifications import router as notifications_router
+from .api.v1.dispatch import router as dispatch_router
 from .api.health import router as health_router
 
 app = FastAPI(title="Distributed Notification System API Gateway Service")
 
 app.include_router(notifications_router, tags=["notifications"])
+app.include_router(dispatch_router, tags=["dispatch"])
 app.include_router(health_router, tags=["monitoring"])
 
 @app.middleware("http")

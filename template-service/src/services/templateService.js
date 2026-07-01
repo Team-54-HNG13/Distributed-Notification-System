@@ -11,29 +11,44 @@ export const TemplateService = {
     return rows[0] ?? null;
   },
 
-  async create({ name, language, content }) {
+  async getByName(name) {
+    const { rows } = await pool.query('SELECT * FROM templates WHERE name = $1', [name]);
+    return rows[0] ?? null;
+  },
+
+  async create({ name, language, content, subject }) {
     const { rows } = await pool.query(
-      'INSERT INTO templates (name, language, content) VALUES ($1, $2, $3) RETURNING *',
-      [name, language, content]
+      'INSERT INTO templates (name, language, subject, content) VALUES ($1, $2, $3, $4) RETURNING *',
+      [name, language, subject ?? null, content]
     );
     return rows[0];
   },
 
-  async update(id, { name, language, content }) {
+  async upsert({ name, language, content, subject }) {
     const { rows } = await pool.query(
-      'UPDATE templates SET name=$1, language=$2, content=$3 WHERE id=$4 RETURNING *',
-      [name, language, content, id]
+      `INSERT INTO templates (name, language, subject, content)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (name) DO UPDATE
+         SET language = EXCLUDED.language,
+             subject  = EXCLUDED.subject,
+             content  = EXCLUDED.content
+       RETURNING *`,
+      [name, language, subject ?? null, content]
+    );
+    return rows[0];
+  },
+
+  async update(id, { name, language, content, subject }) {
+    const { rows } = await pool.query(
+      'UPDATE templates SET name=$1, language=$2, subject=$3, content=$4 WHERE id=$5 RETURNING *',
+      [name, language, subject ?? null, content, id]
     );
     return rows[0] ?? null;
   },
 
   async delete(id) {
-    // First, check if the template exists
     const checkResult = await pool.query('SELECT id FROM templates WHERE id = $1', [id]);
-    if (checkResult.rows.length === 0) {
-      return false; // Template not found
-    }
-    // Proceed with deletion
+    if (checkResult.rows.length === 0) return false;
     const { rows } = await pool.query('DELETE FROM templates WHERE id=$1 RETURNING *', [id]);
     return rows.length > 0;
   }

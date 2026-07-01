@@ -22,6 +22,7 @@ class UserLoginRequest(BaseModel):
 class NotificationType(str, Enum):
     email = "email"
     push = "push"
+    whatsapp = "whatsapp"
 
 class NotificationStatus(str, Enum):
     pending = "pending"

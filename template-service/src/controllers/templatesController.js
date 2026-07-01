@@ -21,6 +21,15 @@ export const TemplatesController = {
     return reply.send({ success: true, data: template, message: 'Template fetched successfully', meta: {} });
   },
 
+  async getByName(req, reply) {
+    const { name } = req.params;
+    const template = await TemplateService.getByName(name);
+    if (!template) {
+      return reply.code(404).send({ success: false, message: 'Template not found', meta: {} });
+    }
+    return reply.send({ success: true, data: template, message: 'Template fetched successfully', meta: {} });
+  },
+
   async create(req, reply) {
     const newTemplate = await TemplateService.create(req.body);
     return reply.code(201).send({ success: true, data: newTemplate, message: 'Template created successfully', meta: {} });
@@ -43,20 +52,36 @@ export const TemplatesController = {
   },
 
   async render(req, reply) {
-    const { template_id, content, variables } = req.body;
+    const { template_id, template_name, content, variables } = req.body;
 
     let templateContent = content;
+    let templateSubject = null;
+
     if (template_id) {
       const template = await TemplateService.getById(template_id);
       if (!template) return reply.code(404).send({ success: false, message: 'Template not found', meta: {} });
       templateContent = template.content;
+      templateSubject = template.subject;
+    } else if (template_name) {
+      const template = await TemplateService.getByName(template_name);
+      if (!template) return reply.code(404).send({ success: false, message: 'Template not found', meta: {} });
+      templateContent = template.content;
+      templateSubject = template.subject;
     }
 
     if (!templateContent) {
       return reply.code(400).send({ success: false, message: 'No template content provided', meta: {} });
     }
 
-    const rendered = renderTemplate(templateContent, variables || {});
-    return reply.send({ success: true, data: { rendered }, message: 'Template rendered successfully', meta: {} });
+    const vars = variables || {};
+    const rendered = renderTemplate(templateContent, vars);
+    const renderedSubject = templateSubject ? renderTemplate(templateSubject, vars) : null;
+
+    return reply.send({
+      success: true,
+      data: { rendered, subject: renderedSubject },
+      message: 'Template rendered successfully',
+      meta: {}
+    });
   }
 };
